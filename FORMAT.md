@@ -19,4 +19,10 @@ Start at Metadata/manifest.json. Treat the archive as a snapshot. Import items f
 - media holds inline occurrences, including alt text, caption, original URL, normalized media key and optional path. Use the note for exact placement. media_path points to the shared URL map with file paths, dimensions when known, attachment records, origin or failure information and SHA-256 hashes. Some URLs share a file. Do not treat every file as a separate post.
 - embeds holds YouTube and X IDs, original links, archived X text when available and other embed links. Render only known providers with appropriate user settings and offline fallbacks. A recorded ID is no guarantee of live availability.
 - comments_path exists only when a post has responses. Each entry retains id, parent, type, approved, author, author_url, date, date_gmt and content. Respect moderation and parent links. Separate pingbacks and trackbacks from ordinary replies. Dedicated email and IP fields are omitted. Treat comment content as untrusted HTML.
-- Preserve the original XML separately. input_sha256 fingerprints the export. Before retiring a previous import, verify counts by site and status, save a database backup and test reconciliation on a copy.
+- Preserve the original XML separately. input_sha256 fingerprints the last WXR that supplied a changed record set. After partial updates it does not represent a complete export. Before retiring a previous import, verify counts by site and status, save a database backup and test reconciliation on a copy.
+
+## Import state
+
+Metadata/import-state.json is private converter state. Other applications should ignore it. Version 1 stores the site, filtered XML records keyed by numeric ID (including attachment records), and expected checksums of converter-managed outputs. Protected posts use a placeholder instead of the original password. Dedicated comment email and IP fields are excluded. The manifest remains the authoritative list for consumers.
+
+An update rebuilds the derived views from the merged records. Use item-level hashes to detect changes. Managed filenames can change when a title, year, or visibility changes. Records omitted from a later WXR are retained. Do not infer deletion from omission.

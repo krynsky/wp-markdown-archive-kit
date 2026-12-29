@@ -1,13 +1,11 @@
-"""One-command build into an empty location. Never overwrite an existing vault."""
+"""Build or update a WordPress archive from a WXR file."""
 
 import argparse
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from archive import generate
-from media import cache
-from verify import verify
+from sync_archive import run
 
 
 def build():
@@ -34,34 +32,32 @@ def build():
     parser.add_argument(
         "--offline", action="store_true", help="Build using cached files only"
     )
+    parser.add_argument(
+        "--update",
+        action="store_true",
+        help="Merge by site and WordPress ID into an existing vault",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Preview an update without writing to the vault",
+    )
     a = parser.parse_args()
-    if a.output.exists():
-        parser.error(
-            "Choose a new output directory. Existing notes are never overwritten."
-        )
-    if not a.offline:
-        cache(
-            a.xml,
-            a.cache,
-            a.external,
-            a.audio,
-            a.retry,
-            json.loads(a.local_map.read_text(encoding="utf-8-sig"))
-            if a.local_map
-            else None,
-        )
+    if a.dry_run and not a.update:
+        parser.error("--dry-run requires --update")
+    if a.output.exists() != a.update:
+        parser.error("Use --update for an existing vault or choose a new output path")
+    if a.cache.resolve().is_relative_to(a.output.resolve()):
+        parser.error("Keep the cache outside the vault")
     a.output.parent.mkdir(exist_ok=True, parents=True)
     with TemporaryDirectory(dir=a.output.parent) as work:
-        dest = Path(work) / "vault"
-        summary = generate(a.xml, dest, a.cache)
-        verify(dest)
-        dest.rename(a.output)
-        print(
-            json.dumps(
-                {k: v for k, v in summary.items() if k not in ("notices", "missing")},
-                indent=2,
-            )
-        )
+        try:
+            result = run(a, Path(work))
+        except (ValueError, OSError) as exc:
+            parser.error(str(exc))
+    print(json.dumps(result, indent=2))
+    if result.get("conflicts"):
+        raise SystemExit(2)
 
 
 if __name__ == "__main__":

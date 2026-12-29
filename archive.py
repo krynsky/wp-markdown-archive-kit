@@ -484,7 +484,7 @@ def convert(batch):
         return result
 
 
-def generate(xml, out, cache):
+def generate(xml, out, cache, input_hash=None):
     site, posts, attachments = read(xml)
     records = [record(site, p) for p in posts]
     if not records or len({e["id"] for e in records}) != len(records):
@@ -641,7 +641,7 @@ def generate(xml, out, cache):
         "format": "wordpress-archive-kit",
         "version": 1,
         "site": site,
-        "input_sha256": digest(xml.read_bytes()),
+        "input_sha256": input_hash or digest(xml.read_bytes()),
         "media_path": "Metadata/media.json",
         "media_sha256": js(out / "Metadata/media.json", media),
         "items": records,
