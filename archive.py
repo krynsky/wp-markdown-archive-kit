@@ -1,4 +1,4 @@
-"""Transform a WXR file into a fresh Obsidian vault and a machine-readable manifest."""
+"""Transform a WXR file into a portable Markdown archive and a machine-readable manifest."""
 
 import html
 import json

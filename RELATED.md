@@ -11,4 +11,4 @@ This comparison is based on published project documentation. Features vary by ve
 | [wp2static](https://github.com/xlith/wp2static) | Creates a static HTML site and downloads images from WXR. | Read a local browser copy without installing Obsidian. |
 | [wordpress-export-to-markdown](https://github.com/lonekorean/wordpress-export-to-markdown) | Converts WordPress XML to Markdown with configurable frontmatter, dates and image downloads. | Convert a site into files for a static site generator. This kit uses its conversion engine. |
 
-Archive Kit combines a private Obsidian vault, local media, comment records, plain-text search data, a browser reader and a manifest. It accepts repeated exports and applies changes in one direction. It does not poll a live website or publish edits back to WordPress.
+WordPress Markdown Archive Kit combines a private Obsidian vault, local media, comment records, plain-text search data, a browser reader and a manifest. It accepts repeated exports and applies changes in one direction. It does not poll a live website or publish edits back to WordPress.

@@ -1,4 +1,4 @@
-"""Build or update a WordPress archive from a WXR file."""
+"""Build or update a portable archive from a WXR export with WordPress Markdown Archive Kit."""
 
 import argparse
 import json

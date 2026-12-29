@@ -231,7 +231,7 @@ def run(a, work):
     if a.update:
         current = load(root / MANIFEST)
         if current.get("format") != "wordpress-archive-kit" or current["version"] != 1:
-            raise ValueError("Not a supported WordPress Archive Kit vault")
+            raise ValueError("Unsupported WordPress Markdown Archive Kit vault")
         state_hash = checksum(root / STATE)
         if state_hash:
             prior = load(root / STATE)

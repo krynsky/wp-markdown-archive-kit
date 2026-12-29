@@ -1,13 +1,24 @@
 {
-  "name": "wordpress-archive-kit",
+  "name": "wordpress-markdown-archive-kit",
   "private": true,
   "version": "0.2.0",
-  "description": "Convert WordPress WXR to a portable Markdown archive",
+  "description": "A Markdown-based preservation toolkit for WordPress blogs. Create a portable archive with local media, preserved comments, an Obsidian-compatible vault, and a standalone searchable HTML reader.",
   "engines": {
     "node": ">=20.12.2"
   },
   "dependencies": {
     "wordpress-export-to-markdown": "3.0.6",
     "markdown-it": "14.1.1"
-  }
+  },
+  "keywords": [
+    "wordpress",
+    "markdown",
+    "obsidian",
+    "digital-preservation",
+    "blog-archive",
+    "wordpress-export",
+    "offline-first",
+    "digital-legacy",
+    "data-portability"
+  ]
 }

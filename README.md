@@ -1,10 +1,32 @@
-# WordPress Archive Kit
+# WordPress Markdown Archive Kit
 
-Build a local Obsidian vault, searchable browser reader, and machine-readable archive from a WordPress WXR export. Python handles the records and media. [Lonekorean 3.0.6](https://github.com/lonekorean/wordpress-export-to-markdown) converts the body HTML. Markdown-it generates the HTML reader and plain text.
+**A Markdown-based preservation toolkit for WordPress blogs.**
 
-## First run on Windows
+Turn a WordPress XML export into a portable archive you can read in a text editor, explore in Obsidian, or search in a browser. Your writing, downloaded media, and saved comment history stay on your computer even if the original site goes offline.
 
-Use Python 3.12, Node.js 20.12.2 or newer, and npm. In PowerShell, from this folder, run
+## Three ways to read your archive
+
+| Open | What you get |
+| --- | --- |
+| A file in `Posts/` or `Pages/` | One Markdown file per article, organized by year, with YAML metadata, captions, local media paths, and links to other archived posts. |
+| The output folder as an Obsidian vault | A **Home** note, a photo gallery, and dashboard views for the timeline, categories, media, and statistics. The kit uses Obsidian's built-in Bases feature and requires no community plugins. |
+| `index.html` in a browser | A standalone reader with full-text search, year filtering, and article navigation. No server, database, or Obsidian installation is required. |
+
+The gallery shows articles with cover images. **Timeline** includes every published article, including text-only posts. You can also browse the Markdown indexes by date, category, or tag.
+
+## What the kit preserves
+
+- **Writing and history.** Original WordPress IDs, permalinks, authors, publication and modification times, categories, tags, and excerpts when available. IDs distinguish posts that share a title or slug.
+- **Media.** Downloaded images and supported attachments, featured images, alt text, captions, and links to videos. You can supply local copies to recover missing files.
+- **Conversations.** Separate JSON files retain comments, replies, moderation status, pingbacks, and trackbacks. The kit omits dedicated commenter email and IP fields.
+- **Source material and search data.** Original article HTML, plain text for search or AI indexing, a media inventory, and a versioned manifest with SHA-256 checksums.
+- **Future changes.** Preview a later export, add new posts, and update edited articles. The kit detects conflicting local edits and backs up files before replacing them.
+
+**Offline access covers the files you save.** YouTube and X embeds still depend on their providers. Obsidian can display supported embeds inline. The browser reader uses linked YouTube thumbnails. When the export contains cached X text, the kit keeps it with the article.
+
+## Quick start on Windows
+
+Use Python 3.12, Node.js 20.12.2 or newer, and npm. In PowerShell, run these commands from the project folder.
 
 ~~~powershell
 py -3.12 -m venv .venv
@@ -13,36 +35,50 @@ npm.cmd ci --ignore-scripts
 .\.venv\Scripts\python.exe -m unittest -v
 ~~~
 
-In WordPress, export **All content** to include attachment records. Keep the original XML. Use a trusted export and choose a fresh directory outside this checkout.
+In WordPress, choose **Tools → Export → All content** to include attachment records. Keep the original XML. Choose a new output folder outside the repository and a separate download cache for each site.
 
 ~~~powershell
 .\.venv\Scripts\python.exe build.py "D:\Exports\blog.xml" "D:\Vaults\My Blog" --cache "D:\Caches\My Blog"
 ~~~
 
-Open the output folder as an Obsidian vault and select **Home**. The gallery lists articles with covers. Switch to **Timeline** in Dashboard for every published article, including text-only entries. The Markdown indexes work without Bases. Open index.html in a browser for full-text search, year filtering, and article links. YouTube thumbnails open the original videos. Obsidian can show the embeds inline. External players require internet access.
+Open `Home.md` in Obsidian or double-click `index.html`. Review `Metadata/conversion-report.json` for missing media, duplicate permalinks, omitted scripts, and articles without readable text.
 
-## Update an existing vault
+## Update an existing archive
 
-Use a new full or partial WXR export of the same site. The preview checks the staged archive and reports WordPress IDs. Review the output before running the second command.
+Use a full or partial export from the same site. Include complete metadata and comments for each supplied article. Pause editing and syncing while you apply an update.
+
+**1. Preview the changes.** The preview lists added and updated WordPress IDs, skipped older revisions, and file conflicts. It can populate the download cache without changing the vault.
 
 ~~~powershell
 .\.venv\Scripts\python.exe build.py "D:\Exports\new.xml" "D:\Vaults\My Blog" --cache "D:\Caches\My Blog" --update --dry-run
+~~~
+
+**2. Apply the update.** Use the same XML, cache, and media options as the preview.
+
+~~~powershell
 .\.venv\Scripts\python.exe build.py "D:\Exports\new.xml" "D:\Vaults\My Blog" --cache "D:\Caches\My Blog" --update
 ~~~
 
-- Preview writes only to temporary storage and the download cache. Add --offline to avoid network access. Use the same cache and media options as the first run.
-- Records match by exact site URL and numeric WordPress ID. Incoming records replace the corresponding exported records, including their comments and metadata. Exports should include complete data for each supplied post. Older records are skipped when both have comparable modification times. Equal times permit changed comments. Absent and trashed posts stay archived. An explicit draft status moves a post out of the published views.
-- Every update regenerates a staged snapshot to catch cross-post links, title changes and moved notes. Only changed files are installed. The generated Home note, indexes, viewer and search data follow WordPress. Personal notes, Dashboard.base and .obsidian preferences stay under your control. Links in personal notes may need attention after title changes.
-- The local_changes_kept field lists files with local edits but no incoming changes. Local edits stay in the vault. They are not pushed to WordPress or incorporated in the generated viewer. If a file changed on both sides, the entire update stops with exit code 2. Save your local version separately, restore the generated version, then rerun and merge your edits manually. Back up the vault and pause editing or syncing during import.
-- Changed files are backed up beside the vault under a timestamped directory in "My Blog backups". Its changes.json lists touched paths and newly created files. The previous folder holds the overwritten or retired originals. The installer attempts a rollback on write errors. Keep backups private.
-- For a vault built before update support, initialize with --update and the exact original XML and cache. The first pass verifies generated files and adds Metadata/import-state.json. Keep that private file with the vault. Use a new output folder for incompatible older snapshots.
+### How updates work
 
-## Media and repeat runs
+- The kit matches the site URL and WordPress ID. It skips older revisions when timestamps are comparable. An equal timestamp still allows comment changes. Omitted and trashed records stay archived. An explicit draft status removes an article from published views.
+- The kit rebuilds the archive in a temporary folder and installs only changed files. It leaves personal notes, `Dashboard.base`, and `.obsidian` settings alone. Check links from personal notes after a title change.
+- `local_changes_kept` lists local edits with no incoming change. The viewer and search data reflect the exported content. The kit never publishes changes back to WordPress.
+- If both versions changed, the update stops with exit code 2 before writing to the vault. Save your edits separately, restore the generated version, rerun the update, and merge your edits manually.
+- The kit saves replaced files in a timestamped folder beside the vault, such as `My Blog backups/`. Each backup contains a `changes.json` log and the previous versions of affected files. The installer attempts to roll back write errors.
+- To initialize a vault made before update support, run `--update` with the exact original XML and cache. The first pass verifies the generated files and adds `Metadata/import-state.json`. Keep that private file with the vault.
 
-- Default downloads use HTTPS for URLs on the export's site. Redirects can reach other hosts. Requests include assets referenced by drafts. Use --offline to prevent downloads.
-- Add --external to try third-party images. Embedded streaming services remain links or native embeds. The downloader skips known trackers and limits each remote file to 80 MB.
-- Add --audio "D:\Audio" to match local MP3s by filename, ignoring punctuation. Review matches before relying on them.
-- Supply --local-map fixes.json to recover missing pictures from backups. Keys use normalized HTTPS URLs. Values are local paths. Example
+## Media options
+
+| Option | Behavior |
+| --- | --- |
+| `--external` | Try third-party images as well as assets from the original site. |
+| `--audio "D:\Audio"` | Match local MP3s by filename, ignoring punctuation. Review the matches. |
+| `--local-map fixes.json` | Recover missing media using a JSON map of normalized HTTPS URLs to local files. |
+| `--retry` | Retry previously unavailable URLs. Successful downloads are reused. |
+| `--offline` | Use the cache without making download requests during conversion. |
+
+For example, this `fixes.json` entry supplies a backup for a missing photograph.
 
 ~~~json
 {
@@ -50,21 +86,24 @@ Use a new full or partial WXR export of the same site. The preview checks the st
 }
 ~~~
 
-- Keep a separate --cache for each site. Successful URL downloads are reused. --retry tries missing URLs again. Use a fresh cache to refresh changed files at the same URLs.
-- Use --offline with an existing cache to repeat a conversion. Without --update the output must be a new folder.
-- Review Metadata/conversion-report.json for unavailable assets, script omissions, duplicate permalinks, and articles without readable text. Unsupported shortcodes or layout tables may need manual review. Original post HTML is retained.
-- To check a snapshot later, run the command below. Editing a note intentionally changes its checksum. Keep an untouched snapshot if you need a reproducible baseline.
+Downloads use HTTPS and have an 80 MB limit per remote file. Redirects can reach other hosts. Requests may include media referenced by drafts. Use a trusted export and choose `--offline` if you want to prevent network access during conversion.
+
+## Verify an archive
 
 ~~~powershell
 .\.venv\Scripts\python.exe verify.py "D:\Vaults\My Blog"
 ~~~
 
+Verification checks article IDs, checksums, metadata, and local links. Editing a generated note changes its checksum. Keep an untouched snapshot if you need a reproducible baseline.
+
 ## Privacy and scope
 
-The reader and published indexes exclude drafts, private posts and password-protected posts. The **vault itself is private**. Drafts, original HTML, attachments, cached social text and comment files can contain personal information. Do not publish the whole folder or cache. Review the viewer and referenced files before sharing. XML and generated archives belong outside the repository.
+**Keep the full archive private.** The browser reader and published indexes exclude drafts, private posts, and password-protected posts. The vault, cache, and backups can still contain private writing, comments, and attachments. Review the files before sharing them.
 
-The converter supports posts and pages from one WXR file per run. It skips trash, revisions and custom post types. It keeps original WordPress IDs, even when bodies and paths collide. It does not recreate themes, execute plugins, import into a database or update a live site.
+The kit processes WordPress eXtended RSS (WXR) exports containing posts and pages. It skips revisions, custom post types, and trash. Themes, plugin behavior, legacy shortcodes, and complex layouts may need manual attention. Keep the original export for reference.
 
-See [FORMAT.md](FORMAT.md) for importer guidance.
+## How it works
 
-See [Related projects](RELATED.md) for other WordPress and Obsidian workflows.
+Python reads WordPress records and processes media. [Lonekorean's wordpress-export-to-markdown](https://github.com/lonekorean/wordpress-export-to-markdown) converts article HTML into Markdown. [Markdown-it](https://github.com/markdown-it/markdown-it) generates the browser view and plain text.
+
+See the [archive format](FORMAT.md) for details on building an importer and [related projects](RELATED.md) for other WordPress and Obsidian workflows.
