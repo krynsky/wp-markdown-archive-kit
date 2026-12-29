@@ -1,0 +1,11 @@
+.venv/
+node_modules/
+__pycache__/
+.cache/
+*.xml
+*.log
+*.sqlite*
+*.zip
+*.local.*
+output/
+.ruff_cache/

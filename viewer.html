@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>ARCHIVE_HOST · Archive</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #faf8f2;
+      color: #192f30;
+      margin: 0 auto;
+      padding: 4vw 6vw 10vh;
+      max-width: 1380px;
+      font:
+        19px/1.65 Georgia,
+        serif;
+      overflow-wrap: anywhere;
+    }
+    header,
+    nav {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+      border-bottom: 1px solid #b6b9aa;
+      padding: 16px 0;
+    }
+    header a {
+      font: 700 19px system-ui;
+      letter-spacing: -0.04em;
+    }
+    header span {
+      margin-left: auto;
+    }
+    small,
+    span,
+    nav,
+    input,
+    select,
+    button,
+    footer {
+      font: 500 14px/1.55 system-ui;
+      color: #605c4d;
+    }
+    small {
+      color: #8a4829;
+      display: block;
+      margin: 12px 0 6px;
+    }
+    a {
+      color: #056764;
+      text-underline-offset: 3px;
+    }
+    h1,
+    h2 {
+      line-height: 1.12;
+      letter-spacing: -0.034em;
+    }
+    h1 {
+      font-size: clamp(34px, 4vw, 60px);
+      margin: 0.55em 0;
+    }
+    input,
+    select,
+    button {
+      background: #fffdf8;
+      border: 1px solid #b6b9aa;
+      border-radius: 6px;
+      padding: 9px 13px;
+      max-width: 100%;
+    }
+    input {
+      flex: 1;
+      min-width: 160px;
+    }
+    button {
+      cursor: pointer;
+    }
+    button:hover {
+      background: #e9eae0;
+    }
+    section {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(285px, 100%), 1fr));
+      gap: 34px 24px;
+      margin: 32px 0;
+    }
+    section a {
+      font: bold 22px/1.19 Georgia;
+      text-decoration: none;
+      color: inherit;
+    }
+    section a:hover {
+      text-decoration: underline;
+    }
+    section img,
+    section b {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      aspect-ratio: 1.85;
+      object-fit: cover;
+      border-radius: 5px;
+      background: #dee6dd;
+      color: #436761;
+      font: italic 55px Georgia;
+    }
+    article {
+      max-width: 755px;
+      margin: 30px auto;
+    }
+    article img,
+    audio,
+    video {
+      display: block;
+      max-width: 100%;
+      margin: auto;
+      max-height: 88vh;
+    }
+    blockquote {
+      border-left: 3px solid #b78d63;
+      margin: 1em 0;
+      padding-left: 1em;
+      color: #53645e;
+    }
+    table {
+      max-width: 100%;
+      display: block;
+      overflow: auto;
+    }
+    pre {
+      white-space: pre-wrap;
+    }
+    footer {
+      margin-top: 2em;
+      border-top: 1px solid #bdc4b4;
+      padding: 18px 0;
+    }
+  </style>
+  <header>
+    <a href="#library">ARCHIVE_HOST</a><span>WORDPRESS ARCHIVE</span>
+  </header>
+  <main>
+    <h1>Writing archive</h1>
+    <nav>
+      <input
+        type="search"
+        aria-label="Search"
+        placeholder="Search titles, topics and articles"
+      /><select aria-label="Year">
+        <option value="">All years</option></select
+      ><span></span>
+    </nav>
+    <section></section>
+    <button>Show more</button>
+  </main>
+  <article hidden></article>
+  <script>
+    const posts = ARCHIVE_DATA;
+    const $ = (s) => document.querySelector(s),
+      main = $("main"),
+      article = $("article"),
+      search = $("input"),
+      year = $("select"),
+      grid = $("section");
+    const safe = (s) => {
+      const n = document.createElement("div");
+      n.textContent = s;
+      return n.innerHTML;
+    };
+    for (const y of new Set(
+      posts.map((p) => p.date.slice(0, 4)).filter(Boolean),
+    ))
+      year.add(new Option(y, y));
+    let limit = 24,
+      scrollPos = 0;
+    function list() {
+      const q = search.value.toLowerCase(),
+        matches = posts.filter(
+          (p) =>
+            p.date.startsWith(year.value) &&
+            (!q ||
+              [p.title, ...p.tags, p.body.replace(/<[^>]+>/g, " ")]
+                .join(" ")
+                .toLowerCase()
+                .includes(q)),
+        );
+      $("nav span").textContent =
+        matches.length + (matches.length === 1 ? " article" : " articles");
+      grid.innerHTML = matches
+        .slice(0, limit)
+        .map(
+          (p) =>
+            '<a href="#wp-' +
+            p.id +
+            '">' +
+            (p.cover
+              ? '<img loading="lazy" alt="" src="' + encodeURI(p.cover) + '">'
+              : "<b>" + p.date.slice(0, 4) + "</b>") +
+            "<small>" +
+            safe(p.date) +
+            "　" +
+            safe(p.tags[0] || "") +
+            "</small>" +
+            safe(p.title) +
+            "</a>",
+        )
+        .join("");
+      $("button").hidden = matches.length <= limit;
+    }
+    function route() {
+      const p = posts.find((x) => "#wp-" + x.id === location.hash);
+      if (p && !main.hidden) scrollPos = scrollY;
+      main.hidden = !!p;
+      article.hidden = !p;
+      if (p) {
+        article.innerHTML =
+          '<a href="#library">← All articles</a><h1>' +
+          safe(p.title) +
+          "</h1><small>" +
+          safe(p.date) +
+          " · " +
+          safe(p.tags.slice(0, 4).join(" · ")) +
+          "</small>" +
+          p.body +
+          '<footer><a href="#library">Back to archive</a></footer>';
+        if (/^https?:\/\//i.test(p.url)) {
+          const a = document.createElement("a");
+          a.href = p.url;
+          a.textContent = "Original post";
+          $("footer").append(" · ", a);
+        }
+        scrollTo(0, 0);
+      } else {
+        article.replaceChildren();
+        scrollTo(0, scrollPos);
+      }
+    }
+    history.scrollRestoration = "manual";
+    search.oninput = year.onchange = () => {
+      limit = 24;
+      list();
+    };
+    $("button").onclick = () => {
+      limit += 24;
+      list();
+    };
+    onhashchange = route;
+    list();
+    route();
+  </script>
+</html>
