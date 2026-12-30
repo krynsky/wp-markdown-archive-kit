@@ -12,4 +12,4 @@ This comparison draws on project documentation and the conversion trials describ
 | [Flowershow wordpress-to-markdown](https://github.com/flowershow/wordpress-to-markdown) | Converts WordPress exports to Markdown. | Try a standalone conversion and inspect how your captions and media paths translate. |
 | [wordpress-export-to-markdown](https://github.com/lonekorean/wordpress-export-to-markdown) | Converts WordPress XML to Markdown with configurable frontmatter, dates and image downloads. | Convert a site into files for a static site generator. This kit uses its conversion engine. |
 
-WordPress Markdown Archive Kit combines a private Obsidian vault, local media, comment records, plain-text search data, a browser reader and a manifest. It accepts repeated exports and applies changes in one direction. It does not poll a live website or publish edits back to WordPress.
+WP Markdown Archive Kit combines a private Obsidian vault, local media, comment records, plain-text search data, a browser reader and a manifest. It accepts repeated exports and applies changes in one direction. It does not poll a live website or publish edits back to WordPress.

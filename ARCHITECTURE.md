@@ -35,7 +35,7 @@ The input is a WordPress eXtended RSS (WXR) export. The output is a directory th
 | `Metadata/import-state.json` | Private, filtered WXR records and expected managed file hashes for future merges. |
 | `index.html` | Standalone browser view of the published records. |
 
-The cache lives separately. It keys file bytes and JSON status by the normalized URL hash. Cache entries can include failures. An update can seed missing successful entries from verified vault files. Offline mode prevents downloads. A preview may still write cache files.
+The cache lives separately. It keys file bytes and JSON status by the normalized URL hash. Cache entries can include failures. An update can seed missing successful entries from verified vault files. Offline mode skips the download and local recovery step. Each requested host, including redirect targets, must match the export hostname unless external downloads are enabled. A preview may still write cache files.
 
 ## Repeated imports
 
@@ -60,4 +60,4 @@ The kit merges at the record level, regenerates all derived output in staging, a
 - **Missing content:** Compare the source sidecar, the note body, and the corresponding plain text. Inspect report notices for script-only content and unsupported markup.
 - **Broken media:** Find the occurrence in the item, look up its normalized URL in the inventory, then check its local path, hash or failure reason. A saved link does not guarantee live playback.
 - **Unexpected update:** Check the input site's URL, numeric IDs, timestamps, cache and `local_changes_kept` before editing anything. Inspect backup logs for renamed files.
-- **Validation:** `verify.py` checks hashes, IDs, comment counts, referenced records, local Markdown paths, unresolved tokens and dashboard YAML. Browser rendering, accessibility, remote availability and the appearance of Bases require separate checks.
+- **Validation:** `verify.py` checks archive paths, hashes, IDs, comment counts, referenced records, local Markdown paths, unresolved tokens and dashboard YAML. Browser rendering, accessibility, remote availability and the appearance of Bases require separate checks.

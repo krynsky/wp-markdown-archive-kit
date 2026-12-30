@@ -1,24 +1,31 @@
 {
-  "name": "wordpress-markdown-archive-kit",
+  "name": "wp-markdown-archive-kit",
   "private": true,
-  "version": "0.2.0",
-  "description": "A Markdown-based preservation toolkit for WordPress blogs. Create a portable archive with local media, preserved comments, an Obsidian-compatible vault, and a standalone searchable HTML reader.",
+  "version": "0.3.0",
+  "description": "Turn WordPress XML exports into portable Markdown archives with local media, preserved comments, an Obsidian vault, and a searchable offline browser reader.",
   "engines": {
-    "node": ">=20.12.2"
+    "node": ">=24"
   },
   "dependencies": {
     "wordpress-export-to-markdown": "3.0.6",
-    "markdown-it": "14.1.1"
+    "markdown-it": "14.4.1"
   },
   "keywords": [
     "wordpress",
+    "wordpress-export",
+    "wxr",
     "markdown",
     "obsidian",
+    "obsidian-vault",
     "digital-preservation",
-    "blog-archive",
-    "wordpress-export",
-    "offline-first",
     "digital-legacy",
-    "data-portability"
-  ]
+    "blog-archive",
+    "web-archiving",
+    "data-portability",
+    "offline-first",
+    "personal-knowledge-management",
+    "python",
+    "javascript"
+  ],
+  "license": "MIT"
 }

@@ -21,9 +21,13 @@ Keep provider IDs and source URLs. A YouTube iframe opened from a local file can
 - Reuse cached media by normalized URL. Preserve the original URL and record failures so a missing download can be investigated later.
 - Use the manifest's `public` flag when selecting articles for published views. A published post can still be password-protected. Treat the entire vault and backups as private.
 
+## Apply the download policy at every redirect
+
+The site hostname in the WXR is the default download boundary. Even a first-party link can redirect to a different host. Require `--external` for that request, check each destination before connecting and allow a later opt-in to retry a blocked URL. The setting controls new requests. It does not purge existing cached files.
+
 ## Keep identity stable across conversions
 
-Match records by site and numeric WordPress ID. Renaming an article or moving it between years can change its path. Readers should rediscover paths from the manifest. The package name changed to `wordpress-markdown-archive-kit` while the version 1 format identifier remains `wordpress-archive-kit` for compatibility.
+Match records by site and numeric WordPress ID. Renaming an article or moving it between years can change its path. Readers should rediscover paths from the manifest. The package name changed to `wp-markdown-archive-kit` while the version 1 format identifier remains `wordpress-archive-kit` for compatibility.
 
 ## Import in one direction
 

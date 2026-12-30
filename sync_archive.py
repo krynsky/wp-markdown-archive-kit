@@ -4,14 +4,13 @@ import json
 import os
 import shutil
 from datetime import UTC, datetime
-from pathlib import Path
 from xml.etree import ElementTree as ET
 
 from defusedxml.ElementTree import fromstring
 
 from archive import generate, js
 from media import cache, digest, get, read
-from verify import verify
+from verify import inside, verify
 
 STATE = "Metadata/import-state.json"
 MANIFEST = "Metadata/manifest.json"
@@ -124,7 +123,7 @@ def merge(xml, prior, work):
 
 def seed_media(root, folder):
     """A vault remains updatable after moving it or losing the download cache."""
-    for url, info in load(root / "Metadata/media.json").items():
+    for url, info in load(inside(root, "Metadata/media.json")).items():
         if "path" not in info:
             continue
         key = digest(url.encode())
@@ -137,22 +136,6 @@ def seed_media(root, folder):
         folder.mkdir(exist_ok=True, parents=True)
         shutil.copyfile(src, folder / key)
         js(meta, {k: v for k, v in info.items() if k not in ("path", "attachments")})
-
-
-def inside(root, name):
-    if (
-        not name
-        or Path(name).is_absolute()
-        or ".." in Path(name).parts
-        or Path(name).parts[0].lower() == ".obsidian"
-    ):
-        raise ValueError("Unsafe generated path: " + name)
-    target = root / name
-    if target.resolve() != target.absolute() or not target.resolve().is_relative_to(
-        root.resolve()
-    ):
-        raise ValueError("Symlink or path outside vault: " + name)
-    return target
 
 
 def inventory(dest):
@@ -229,10 +212,10 @@ def run(a, work):
     current = None
     state_hash = None
     if a.update:
-        current = load(root / MANIFEST)
+        current = load(inside(root, MANIFEST))
         if current.get("format") != "wordpress-archive-kit" or current["version"] != 1:
-            raise ValueError("Unsupported WordPress Markdown Archive Kit vault")
-        state_hash = checksum(root / STATE)
+            raise ValueError("Unsupported WP Markdown Archive Kit vault")
+        state_hash = checksum(inside(root, STATE))
         if state_hash:
             prior = load(root / STATE)
             if prior["site"] != current["site"] or prior["files"][MANIFEST] != checksum(

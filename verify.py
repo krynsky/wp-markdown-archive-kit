@@ -8,16 +8,31 @@ from urllib.parse import unquote
 import yaml
 
 
+def inside(root, name):
+    if (
+        not name
+        or not Path(name).parts
+        or Path(name).anchor
+        or ".." in Path(name).parts
+        or Path(name).parts[0].lower() == ".obsidian"
+    ):
+        raise ValueError("Unsafe generated path: " + name)
+    target = root / name
+    if target.resolve() != target.absolute() or not target.resolve().is_relative_to(
+        root.resolve()
+    ):
+        raise ValueError("Symlink or path outside vault: " + name)
+    return target
+
+
 def verify(root):
+    root = root.resolve()
+
     def data(f):
-        return json.loads((root / f).read_text(encoding="utf8"))
+        return json.loads(inside(root, f).read_text(encoding="utf8"))
 
     def check(f, h):
-        target = (root / f).resolve()
-        if (
-            not target.is_relative_to(root.resolve())
-            or sha256(target.read_bytes()).hexdigest() != h
-        ):
+        if sha256(inside(root, f).read_bytes()).hexdigest() != h:
             raise ValueError(f)
 
     m = data("Metadata/manifest.json")
@@ -32,7 +47,7 @@ def verify(root):
     for e in m["items"]:
         check(e["path"], e["sha256"])
         check(e["text_path"], e["text_sha256"])
-        if e.get("image") and not (root / e["image"]).is_file():
+        if e.get("image") and not inside(root, e["image"]).is_file():
             raise ValueError("Missing featured image")
         if e["comments"] and len(data(e["comments_path"])) != e["comments"]:
             raise ValueError("Incorrect comment count")
@@ -45,7 +60,7 @@ def verify(root):
             != e["source_html_sha256"]
         ):
             raise ValueError("source")
-        text = (root / e["path"]).read_text(encoding="utf8")
+        text = inside(root, e["path"]).read_text(encoding="utf8")
         _, head, body = text.split("---\n", 2)
         if yaml.safe_load(head)["wordpress_id"] != e["wordpress_id"]:
             raise ValueError("frontmatter")
@@ -59,19 +74,25 @@ def verify(root):
     missing = []
     n = 0
     for f in root.rglob("*.md"):
-        s = f.read_text(encoding="utf8")
+        if f.relative_to(root).parts[0].lower() == ".obsidian":
+            continue
+        s = inside(root, f.relative_to(root).as_posix()).read_text(encoding="utf8")
         if re.search(r"WPKIT\d+END|<script\b|<iframe\b", s, re.IGNORECASE):
             raise ValueError(str(f))
         for dest in re.findall(r"\]\(([^)\n]*)\)", s):
             if dest.startswith(("#", "http:", "https:", "mailto:", "tel:")):
                 continue
             n += 1
-            file = (f.parent / unquote(dest.split("#")[0])).resolve()
+            relative = Path(unquote(dest.split("#")[0]))
+            if relative.anchor:
+                missing.append((f.name, dest))
+                continue
+            file = (f.parent / relative).resolve()
             if not file.is_relative_to(root.resolve()) or not file.is_file():
                 missing.append((f.name, dest))
     if missing:
         raise ValueError((len(missing), missing[:8]))
-    yaml.safe_load((root / "Dashboard.base").read_text(encoding="utf8"))
+    yaml.safe_load(inside(root, "Dashboard.base").read_text(encoding="utf8"))
     print(len(ids), "records,", n, "local links validated")
 
 

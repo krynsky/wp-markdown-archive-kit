@@ -1,4 +1,4 @@
-# Working on WordPress Markdown Archive Kit
+# Working on WP Markdown Archive Kit
 
 This is a standalone preservation tool. A person with a WordPress export should be able to read the result in a text editor, in Obsidian, or in a browser without a running WordPress site.
 
@@ -18,7 +18,7 @@ This is a standalone preservation tool. A person with a WordPress export should 
 
 ## Development loop
 
-Follow the Windows setup in the README. Python 3.12 runs the CLI. Node.js 20.12.2 or newer runs the pinned converter and renderers. No application server is required.
+Follow the Windows setup in the README. Python 3.12 runs the CLI. Node.js 24 LTS or newer runs the pinned converter and renderers. No application server is required.
 
 ~~~powershell
 git status -sb

@@ -1,9 +1,12 @@
-"""Build or update a portable archive from a WXR export with WordPress Markdown Archive Kit."""
+"""Build or update a portable archive from a WXR export with WP Markdown Archive Kit."""
 
 import argparse
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from xml.etree.ElementTree import ParseError
+
+from defusedxml.common import DefusedXmlException
 
 from sync_archive import run
 
@@ -16,7 +19,7 @@ def build():
     parser.add_argument(
         "--external",
         action="store_true",
-        help="Include third-party image hosts from this trusted export",
+        help="Allow third-party media hosts, including redirects, for this trusted export",
     )
     parser.add_argument(
         "--local-map",
@@ -53,7 +56,7 @@ def build():
     with TemporaryDirectory(dir=a.output.parent) as work:
         try:
             result = run(a, Path(work))
-        except (ValueError, OSError) as exc:
+        except (ValueError, OSError, ParseError, DefusedXmlException) as exc:
             parser.error(str(exc))
     print(json.dumps(result, indent=2))
     if result.get("conflicts"):

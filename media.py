@@ -27,8 +27,18 @@ def digest(data):
 
 def read(xml):
     ch = ET.parse(xml).find("channel")
+    if ch is None:
+        raise ValueError("Missing WXR channel")
+    site = get(ch, "link")
+    parsed = urlsplit(site)
+    if (
+        parsed.scheme not in ("http", "https")
+        or not parsed.hostname
+        or parsed.username is not None
+    ):
+        raise ValueError("Expected an HTTP or HTTPS site link in the WXR channel")
     return (
-        get(ch, "link").rstrip("/") + "/",
+        site.rstrip("/") + "/",
         [
             x
             for x in ch.findall("item")
@@ -58,12 +68,25 @@ def collect(site, posts, attachments):
     return sorted({absolute(site, u) for u in urls if u} - {""})
 
 
-def fetch(url, limit=80000000):
+def fetch(url, *, site_host, external=False, limit=80000000):
     with requests.Session() as s:
         for _ in range(6):
             u = urlsplit(url)
-            if u.scheme != "https" or u.port not in (None, 443) or u.username:
+            if (
+                u.scheme != "https"
+                or not u.hostname
+                or u.port not in (None, 443)
+                or u.username is not None
+            ):
                 raise ValueError("unsupported URL")
+            if u.hostname != site_host and not external:
+                raise ValueError("external")
+            if u.hostname in (
+                "www.assoc-amazon.com",
+                "counters.gigya.com",
+                "c.gigcount.com",
+            ):
+                raise ValueError("tracking host")
             if any(
                 not ipaddress.ip_address(a[4][0]).is_global
                 for a in socket.getaddrinfo(u.hostname, 443)
@@ -149,20 +172,18 @@ def cache(xml, folder, external=False, audio=None, retry=False, local=None):
             else:
                 if host != urlsplit(site).hostname and not external:
                     raise ValueError("external")
-                if host in (
-                    "www.assoc-amazon.com",
-                    "counters.gigya.com",
-                    "c.gigcount.com",
-                ):
-                    raise ValueError("tracking host")
                 candidates = [url]
-                if host.endswith(("static.flickr.com", "staticflickr.com")):
+                if external and host.endswith(
+                    ("static.flickr.com", "staticflickr.com")
+                ):
                     candidates.insert(
                         0, "https://live.staticflickr.com" + urlsplit(url).path
                     )
                 for target in candidates:
                     try:
-                        b = fetch(target)
+                        b = fetch(
+                            target, site_host=urlsplit(site).hostname, external=external
+                        )
                         info.update(identify(b, host == urlsplit(site).hostname))
                         info["retrieved_from"] = target
                         break

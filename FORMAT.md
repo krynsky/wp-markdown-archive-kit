@@ -1,6 +1,8 @@
-# WordPress Markdown Archive Kit archive format 1
+# WP Markdown Archive Kit archive format 1
 
 Version 1 retains the original `wordpress-archive-kit` format identifier so existing vaults remain compatible.
+
+No migration is required for kit 0.3.0. The download policy may leave a cross-host redirect unresolved on a fresh build. Existing cached assets remain usable.
 
 Start at `Metadata/manifest.json`. Treat the archive as a snapshot. Import items from the manifest only. A recursive file import will duplicate the indexes, source documents, media, and text.
 
