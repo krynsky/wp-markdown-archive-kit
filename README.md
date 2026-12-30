@@ -1,14 +1,14 @@
 # WP Markdown Archive Kit
 
-**A Markdown-based preservation toolkit for WordPress blogs.**
+**Preserve your WordPress blog for the long term.** Read it as Markdown, explore it in Obsidian, or browse it offline. Keep your writing, media, conversations and history under your control.
 
-Turn a WordPress XML export into a portable archive you can read in a text editor, explore in Obsidian, or search in a browser. Your writing, downloaded media, and saved comment history stay on your computer even if the original site goes offline.
+Start with a WordPress XML export (WXR). The kit creates a portable folder you can update with later exports, even if the original site goes offline.
 
 WP Markdown Archive Kit is an independent project. It is not affiliated with or endorsed by the WordPress Foundation.
 
 ![Browser reader showing six illustrated articles from the fictional Field Notes blog](docs/reader.png)
 
-[Try the demo](#try-the-demo) · [Install on Windows](#quick-start-on-windows) · [Update an archive](#update-an-existing-archive)
+[Try the demo](#try-the-demo) · [Install on Windows](#quick-start-on-windows) · [Update an archive](#update-an-existing-archive) · [Compare tools](RELATED.md)
 
 ## Three ways to read your archive
 
