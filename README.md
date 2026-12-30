@@ -106,4 +106,14 @@ The kit processes WordPress eXtended RSS (WXR) exports containing posts and page
 
 Python reads WordPress records and processes media. [Lonekorean's wordpress-export-to-markdown](https://github.com/lonekorean/wordpress-export-to-markdown) converts article HTML into Markdown. [Markdown-it](https://github.com/markdown-it/markdown-it) generates the browser view and plain text.
 
-See the [archive format](FORMAT.md) for details on building an importer and [related projects](RELATED.md) for other WordPress and Obsidian workflows.
+## Documentation
+
+| Guide | What you'll find |
+| --- | --- |
+| [Archive format](FORMAT.md) | Read the manifest, resolve media and import records into another application. |
+| [Architecture](ARCHITECTURE.md) | Trace an export through conversion, verification and repeat imports. |
+| [Preservation decisions](DECISIONS.md) | Understand converter choices, embed fallbacks, privacy and stable IDs. |
+| [Related projects](RELATED.md) | Compare tools for other WordPress workflows. |
+| [Contributor guide](AGENTS.md) | Work on the code and test changes safely. |
+| [Roadmap](ROADMAP.md) | Review release preparation and possible improvements. |
+| [Changelog](CHANGELOG.md) | Follow development milestones and compatibility changes. |

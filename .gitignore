@@ -9,3 +9,6 @@ __pycache__/
 *.local.*
 output/
 .ruff_cache/
+
+# Local project handoff and its editor backups
+/CODEX_CONTEXT.md*
