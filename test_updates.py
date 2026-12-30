@@ -21,7 +21,8 @@ class Updates(unittest.TestCase):
     def setUp(self):
         td = tempfile.TemporaryDirectory()
         self.addCleanup(td.cleanup)
-        self.root = Path(td.name)
+        # Windows runners can use a short TEMP path. Match run()'s resolved vault root.
+        self.root = Path(td.name).resolve()
         self.vault = self.root / "Vault"
 
     def apply(self, *rows, site="https://example.org/", preview=False):
@@ -153,7 +154,8 @@ class Updates(unittest.TestCase):
 
         with (
             patch("sync_archive.os.replace", side_effect=unreliable),
-            self.assertRaises(PermissionError),
+            self.assertRaisesRegex(PermissionError, "simulated failure"),
         ):
             install(self.vault, dest, inventory(self.vault), ["a", "b"])
         self.assertEqual((self.vault / "a").read_text(), "old")
+        self.assertEqual((self.vault / "b").read_text(), "old")
