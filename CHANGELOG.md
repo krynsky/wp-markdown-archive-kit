@@ -1,10 +1,10 @@
 # Changelog
 
-The versions below describe local development milestones. They do not indicate published releases. Archive format versions are tracked separately in [FORMAT.md](FORMAT.md).
+Version 0.3.0 is the first public release. Earlier versions describe local development milestones. Archive format versions are tracked separately in [FORMAT.md](FORMAT.md).
 
 ## Unreleased
 
-### 0.3.0 (planned first public release)
+## 0.3.0 · 2026-12-30
 
 - Adopted the name WP Markdown Archive Kit and the MIT license. Archive format 1 remains compatible with existing vaults.
 - Updated Markdown-it to 14.4.1 and raised the Node.js minimum to 24 to support the locked dependencies.
